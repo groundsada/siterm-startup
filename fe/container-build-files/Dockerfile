@@ -13,7 +13,14 @@ COPY build_files/root/generate_jwt.py /root/generate_jwt.py
 # Install all ansible collections
 # These depend only on GITBRANS, so they are installed before the siterm clone.
 # Below it, every siterm commit invalidated the layer and re-ran all eight.
+#
+# ansible-galaxy itself comes from requirements-sitefe.txt, which is inside the
+# clone -- hence the explicit ansible-core here. Both ansible and ansible-core
+# are unpinned in that file, so the later "pip3 install -r ... --upgrade" still
+# resolves exactly what it did before. Collections land in ~/.ansible and do not
+# depend on which ansible-core version installed them.
 ARG GITBRANS=master
+RUN pip3 install --no-cache-dir ansible-core
 RUN ansible-galaxy collection install git+https://github.com/sdn-sense/sense-aristaeos-collection,"$GITBRANS" && \
     ansible-galaxy collection install git+https://github.com/sdn-sense/sense-dellos10-collection,"$GITBRANS" && \
     ansible-galaxy collection install git+https://github.com/sdn-sense/sense-dellos9-collection,"$GITBRANS" && \
